@@ -10,6 +10,7 @@ Personal [Agent Skills](https://agentskills.io) (the `SKILL.md` format read by C
 | [humble-relay](skills/humble-relay) | Rewrite an agent-drafted message so it reads as the user relaying partly verified agent work. |
 | [incorporate-pr-comments](skills/incorporate-pr-comments) | Handle PR review feedback: evaluate comments, fix locally and draft replies, then commit, push, reply, and resolve once approved. |
 | [plannotator-auto-last](skills/plannotator-auto-last) | Claude Code Stop hook that opens Plannotator when a reply asks you questions, plus a skill for diagnosing and tuning when it opens. Needs a manual hook entry; see its README. |
+| [ship-pr](skills/ship-pr) | Take finished work to a ready-for-review PR: Codex and Claude review the local branch until they converge, then a draft PR, green CI, and the user's Plannotator sign-off. |
 | [why-does-this-matter](skills/why-does-this-matter) | Turn a new release or technology into a personalized explainer-and-pitches slide deck. |
 
 ## Hooks
