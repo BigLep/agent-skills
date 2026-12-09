@@ -12,8 +12,8 @@ jobs:
   review-pr:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: python -m unittest discover -v -s skills/review-pr/scripts -p 'test_*.py'
@@ -21,7 +21,7 @@ jobs:
   plannotator-auto-last:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
       - run: ./test_decide.py
         working-directory: skills/plannotator-auto-last/scripts
