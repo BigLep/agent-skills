@@ -1,7 +1,7 @@
 ---
 name: ship-pr
 description: Take finished work to a GitHub PR that is ready for human review. Agent reviewers (Codex, and Claude for heavy changes) review the local branch until they converge, then a draft [WIP] PR goes up, CI goes green, and the user signs off in Plannotator. Use when the user asks to open, create, put up, or ship a PR.
-compatibility: Needs the gh CLI, the Orca `orchestration` skill for reviewer workers, and the `plannotator-review` skill. Uses `incorporate-pr-comments` for PR comments.
+compatibility: Needs the gh CLI, the Orca `orchestration` skill for reviewer workers, and the `plannotator` CLI. Uses `incorporate-pr-comments` for PR comments.
 ---
 
 # Ship PR
@@ -34,7 +34,7 @@ Suggest a lighter level when the change is small or low risk (a typo, a one-line
 
 5. **CI and PR comments.** Check `gh pr checks`, `gh pr view --comments`, and review threads (bot reviews included). Fix failures and address comments with the `incorporate-pr-comments` skill, then re-check after each push. Done when every check is green and every comment is addressed.
 
-6. **User sign-off.** Open the PR with the `plannotator-review` skill, passing the PR URL and `--gate` so a bare Approve reaches you. Incorporate the user's feedback and reopen until they approve. Wording and description edits go straight in; code changes go to the step 2 reviewers for a quick look before you push them.
+6. **User sign-off.** Open the PR in Plannotator by running exactly `plannotator review <PR URL> --gate` as one command on its own in the main session's shell (`--gate` makes a bare Approve reach you). The user may take hours. In Claude Code, Plannotator's plugin returns that exact command at once and delivers the decision later as a message, so end your turn and wait; any other form (the `plannotator-review` skill, a subagent, a compound command) blocks a Bash call that Claude Code kills after 30 minutes, losing the decision. In other agents the command blocks until the user decides, so give it the longest command timeout the host allows. Incorporate the user's feedback and reopen until they approve. Wording and description edits go straight in; code changes go to the step 2 reviewers for a quick look before you push them.
 
 7. **Mark ready.** The user's approval in step 6 is the go-ahead to run `gh pr ready` and drop the `[WIP]` prefix, once CI is green on the head commit. If CI is pending, wait; if it fails, fix it, re-check, and tell the user what changed. Mark ready on pending or failing CI only when the user says to. Request human reviewers only when the user says to.
 
