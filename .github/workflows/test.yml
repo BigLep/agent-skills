@@ -25,3 +25,13 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
       - run: ./test_decide.py
         working-directory: skills/plannotator-auto-last/scripts
+
+  google-services:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -v -s skills/google-services/scripts -p 'test_*.py'
+      - run: python -m unittest discover -v -s skills/google-services-refresh/scripts -p 'test_*.py'

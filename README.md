@@ -7,6 +7,8 @@ Personal [Agent Skills](https://agentskills.io) (the `SKILL.md` format read by C
 | Skill | What it does |
 |---|---|
 | [copy-to-clipboard](skills/copy-to-clipboard) | Copy text to the macOS clipboard as plain text, Slack-ready, or rich HTML. macOS only. |
+| [google-services](skills/google-services) | Rules for Gmail, Drive, Docs, Sheets, and Calendar work through the `gog` CLI and the claude.ai Google connectors: account routing, never sending, flowing (HTML) Gmail drafts, and per-service gotchas. Optional PreToolUse guard; see its README. |
+| [google-services-refresh](skills/google-services-refresh) | Recheck the google-services skill's dated learnings log against the current gog CLI, connectors, and Google APIs, then update the rules and log. |
 | [humble-relay](skills/humble-relay) | Rewrite an agent-drafted message so it reads as the user relaying partly verified agent work. |
 | [incorporate-pr-comments](skills/incorporate-pr-comments) | Handle PR review feedback: evaluate comments, fix locally and draft replies, then commit, push, reply, and resolve once approved. |
 | [plannotator-auto-last](skills/plannotator-auto-last) | Claude Code Stop hook that opens Plannotator when a reply asks you questions, plus a skill for diagnosing and tuning when it opens. Needs a manual hook entry; see its README. |
@@ -31,11 +33,10 @@ npx skills add BigLep/agent-skills -g --skill humble-relay   # one skill
 
 ## Local development
 
-On the authoring machine, skills are symlinked rather than installed, so edits take effect immediately:
+On the authoring machine, skills are symlinked rather than installed, so edits take effect immediately. `scripts/link-local.sh` links every skill in `skills/` into `~/.agents/skills` (Codex and other agents) and `~/.claude/skills` (Claude Code). It is safe to rerun and reports any name already taken instead of overwriting it; the dotfiles weekly updates run it too, so a new skill gets linked even if you forget.
 
 ```sh
-ln -s ~/Documents/Code/PersonalProjects/agent-skills/skills/<name> ~/.agents/skills/<name>
-ln -s ../../.agents/skills/<name> ~/.claude/skills/<name>
+scripts/link-local.sh
 ```
 
 ## Authoring rules
