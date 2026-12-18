@@ -65,6 +65,7 @@ Current baseline: gog v0.48.3 (2026-12-05 build); claude.ai Gmail, Drive, and Ca
 | M3 | `update_draft` with only `body` clears the existing HTML part | SKILL §4 | 2026-12-09 | schema | 2026-12-09 | schema: `update_draft` |
 | M4 | Attachments through the connector are base64 in the call, which costs many tokens; gog attaches by path | gmail.md | 2026-09-29 | observed, schema | 2026-12-09 | schema: `create_draft` attachment fields |
 | M6 | Codex has its own Gmail, Google Drive, and Google Calendar plugins (OpenAI app connectors), separate from the claude.ai connectors and signed into one account each; their tool schemas are not on disk, so their send tools are unverified | SKILL §1, §2 | 2026-12-09 (gmail 0.1.10, google-drive 0.1.28, google-calendar 1.2.7) | observed | 2026-12-09 | probe: in a Codex session, list the plugins' tools and read their descriptions |
+| M7 | Anthropic's `google-workspace` skill (synced from claude.ai into Claude only) covers editing Docs, Sheets, and Slides through the claude.ai Docs, Sheets, and Slides connectors | SKILL §1, §6; docs.md; sheets.md | 2026-12-18 | docs | 2026-12-18 | probe: read the synced `google-workspace` SKILL.md under `~/.claude/skills/synced/` and check its description and connector table |
 | M5 | Connectors can be signed out in unattended sessions; `/mcp` reconnects | SKILL §5 | 2026-09-29 | observed | 2026-10-10 | observe |
 
 ## Drive
