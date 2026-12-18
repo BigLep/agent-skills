@@ -4,7 +4,7 @@ The one place review lenses are defined. Each lens file is an installed skill's 
 
 ## unit-test-quality
 
-- Catches: unit tests that cannot fail, nondeterminism (sleeps, clocks, randomness, order), tests of privates, AI-written test smells. Grades each test PASS/FAIL with a "would fail if" line. Unit tests only.
+- Catches: unit tests that cannot fail, nondeterminism (sleeps, clocks, randomness, order), tests of privates, AI-written test smells. Each finding names the bug the test would or would not catch (its "would fail if" line). Unit tests only.
 - Triggers: changed test files: `**/*_test.go`, `**/*.test.*`, `**/*.spec.*`, `**/test/**`, `**/tests/**`, `**/*.t.sol`.
 - Lens file: `~/.agents/skills/unit-test-quality/SKILL.md`
 - Install: `npx skills add FilOzone/team-skills -g -y --skill unit-test-quality` ([FilOzone/team-skills](https://github.com/FilOzone/team-skills))
@@ -18,7 +18,7 @@ The one place review lenses are defined. Each lens file is an installed skill's 
 - Lens file: `~/.agents/skills/dependency-review/SKILL.md`
 - Install: `npx skills add FilOzone/team-skills -g -y --skill dependency-review`
 - Requires: `depsound` on PATH. Without it the lens is not runnable; report it with the hint `go install github.com/rvagg/depsound/cmd/depsound@latest`, and never install it.
-- Writes: its own review store outside the checkout, which its reviewer brief allows.
+- Writes: its review store, depsound's caches and temporary inputs, all outside the checkout, which its reviewer brief allows.
 - Cost: high.
 - Compare with: `anorth/dependencies`.
 

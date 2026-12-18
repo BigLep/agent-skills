@@ -47,9 +47,9 @@ A trigger you notice later (in new commits, while fixing findings, or while disc
 
 A lens reviewer gets the caller's reviewer brief, plus these lens lines. They narrow the brief's scope to the lens; the brief's report format still applies.
 
-> Apply the rules and checks in `<lens file>`, and report only what it covers. Report in this brief's format, tag each finding `[<lens name>]`, and end with the brief's sign-off line; skip the lens file's own report format, verdicts, recommendations and follow-up offers. If you cannot read the lens file, report that and stop.
+> Apply the rules and checks in `<lens file>`, and report only what it covers. Report in this brief's format, tag each finding `[<lens name>]`, and end as the brief says to end. Put the lens file's per-item evidence (such as unit-test-quality's "would fail if" line) inside the findings; skip its own report layout, overall verdicts, recommendations and follow-up offers. If you cannot read the lens file, report that and stop.
 
-For `dependency-review`, add: "You may write to depsound's review store outside the checkout, as the lens file requires; nothing else."
+For `dependency-review`, add: "Outside the checkout, you may write what the lens file's own boundary allows (its review store, depsound's caches, temporary review inputs). The checkout, Git state and GitHub stay read-only."
 
 ## Merging
 
