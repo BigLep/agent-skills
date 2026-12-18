@@ -12,8 +12,9 @@ Personal [Agent Skills](https://agentskills.io) (the `SKILL.md` format read by C
 | [humble-relay](skills/humble-relay) | Rewrite an agent-drafted message so it reads as the user relaying partly verified agent work. |
 | [incorporate-pr-comments](skills/incorporate-pr-comments) | Handle PR review feedback: evaluate comments, fix locally and draft replies, then commit, push, reply, and resolve once approved. |
 | [plannotator-auto-last](skills/plannotator-auto-last) | Claude Code Stop hook that opens Plannotator when a reply asks you questions, plus a skill for diagnosing and tuning when it opens. Needs a manual hook entry; see its README. |
-| [review-pr](skills/review-pr) | Review someone else's PR with the user: Codex and Claude review in parallel while the user annotates in Plannotator, then a signed-off comment set is staged as a pending GitHub review. |
-| [ship-pr](skills/ship-pr) | Take finished work to a ready-for-review PR: Codex and Claude review the local branch until they converge, then a draft PR, green CI, and the user's Plannotator sign-off. |
+| [review-lenses](skills/review-lenses) | Specialist review lenses (unit tests, dependencies, anorth's review themes): which exist, where each lives, and which a diff should get. Used by ship-pr and review-pr, or on its own. |
+| [review-pr](skills/review-pr) | Review someone else's PR with the user: Codex, Claude and the triggered lenses review in parallel while the user annotates in Plannotator, then a signed-off comment set is staged as a pending GitHub review. |
+| [ship-pr](skills/ship-pr) | Take finished work to a ready-for-review PR: Codex, Claude and the triggered lenses review the local branch until they converge, then a draft PR, green CI, and the user's Plannotator sign-off. |
 | [why-does-this-matter](skills/why-does-this-matter) | Turn a new release or technology into a personalized explainer-and-pitches slide deck. |
 
 ## Hooks
@@ -33,7 +34,7 @@ npx skills add BigLep/agent-skills -g --skill humble-relay   # one skill
 
 ## Local development
 
-On the authoring machine, skills are symlinked rather than installed, so edits take effect immediately. `scripts/link-local.sh` links every skill in `skills/` into `~/.agents/skills` (Codex and other agents) and `~/.claude/skills` (Claude Code). It is safe to rerun and reports any name already taken instead of overwriting it; the dotfiles weekly updates run it too, so a new skill gets linked even if you forget.
+On the authoring machine, skills are symlinked rather than installed, so edits take effect immediately. Installing with the `skills` CLI would copy a skill from GitHub, which would make every local change a commit, push, and `npx skills add` before any agent sees it; with links, the next agent run picks up the edit. `scripts/link-local.sh` links every skill in `skills/` into `~/.agents/skills` (Codex and other agents) and `~/.claude/skills` (Claude Code). It is safe to rerun and reports any name already taken instead of overwriting it; the dotfiles weekly updates run it too, so a new skill gets linked even if you forget.
 
 ```sh
 scripts/link-local.sh

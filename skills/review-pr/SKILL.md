@@ -1,7 +1,7 @@
 ---
 name: review-pr
 description: Review another author's GitHub PR with the user, from independent agent reviews and the user's Plannotator annotations to a signed-off pending GitHub review. Use when the user asks to review a PR they are a reviewer on, discuss their review annotations, or stage review feedback for a PR author; for feedback on the user's own PR, use incorporate-pr-comments.
-compatibility: Needs the gh CLI, the `plannotator` CLI, and the Orca `orchestration` skill for reviewers. Uses Claude in Chrome for the review body when available, and the `copy-to-clipboard` skill otherwise.
+compatibility: Needs the gh CLI, the `plannotator` CLI, and the Orca `orchestration` skill for reviewers. Uses `review-lenses` for specialist reviewers. Uses Claude in Chrome for the review body when available, and the `copy-to-clipboard` skill otherwise.
 ---
 
 # Review PR
@@ -16,13 +16,14 @@ Nothing reaches GitHub until step 8, and then only as a pending review the user 
    - Get the PR's head branch, base, and full head SHA (`gh pr view <URL> --json headRefName,baseRefName,headRefOid,url`), and work in a local checkout of the head branch (the current worktree if it is already there). If the branch is behind its base and the user wants it rebased, rebase locally and confirm before the force push, after checking with `git range-diff` that none of the author's pushed commits are lost.
    - Dispatch a Codex reviewer and a Claude reviewer with the [reviewer brief](#reviewer-brief). Each reviewer runs as an Orca worker (`orchestration` skill), except the reviewer of your own kind, which may be a background subagent (a Claude subagent when you are Claude).
    - Read the PR yourself (diff, description, linked issue, `AGENTS.md`), so you can answer the user's questions with evidence.
+   - Run the `review-lenses` skill on the PR's base and head, show its proposal in this turn, and dispatch the lenses it triggers on the agents it assigns. A lens the user adds later is dispatched then; one they drop is stopped.
    - Run exactly `plannotator review <PR URL>` as one command on its own in the main session's shell, then end your turn. In Claude Code the plugin returns at once and delivers the user's annotations later as a message; any other form (the `plannotator-review` skill, a subagent, a compound command) becomes a blocking Bash call that is killed after 30 minutes. In other agents the command blocks, so run it in the background with the longest timeout the host allows, so you can keep working while the user reads.
 
    If the user asks to discuss before the reviewers start, hold the dispatch until the first discussion round is settled, and brief the reviewers with its decisions.
 
-2. **Merge the reviewers' findings.** Deduplicate by location and defect, and tag each finding with the reviewers that raised it. Verify every finding yourself against the code or a primary source before it goes to the user. When you doubt a finding, ask its reviewer to defend or retract it before you dismiss it. Present them grouped: both found, Codex only, Claude only, then a dismissed list with a one-line reason each, and say if a reviewer failed or did not finish. Rank by severity and keep nits short.
+2. **Merge the reviewers' findings.** Deduplicate by location and defect, and tag each finding with the reviewers that raised it. Verify every finding yourself against the code or a primary source before it goes to the user. When you doubt a finding, ask its reviewer to defend or retract it before you dismiss it. Present them grouped: both found, Codex only, Claude only, one group per lens, then a dismissed list with a one-line reason each, and say if a reviewer failed or did not finish. When overlapping lenses both ran, add the one-line comparison `review-lenses` describes. Rank by severity and keep nits short.
 
-   Reviewers usually report while the user is still in the Plannotator session; each report wakes you. Also put the verified findings in front of the user where they are reading: post them into the live Plannotator session as context notes, which show on their lines without becoming the user's comments. Find the session URL with `plannotator sessions --json` (the entry whose target is the PR), then POST to `<url>/api/external-annotations` a body of `{"annotations": [{"source": "codex", "role": "context", "filePath": "...", "lineStart": N, "lineEnd": M, "text": "..."}]}` (one entry per finding, `source` naming the reviewer). The user adopts a finding by annotating it; a context note alone is not sent back. If the session has already closed, the findings go to the user in your reply only.
+   Reviewers usually report while the user is still in the Plannotator session; each report wakes you. Also put the verified findings in front of the user where they are reading: post them into the live Plannotator session as context notes, which show on their lines without becoming the user's comments. Find the session URL with `plannotator sessions --json` (the entry whose target is the PR), then POST to `<url>/api/external-annotations` a body of `{"annotations": [{"source": "codex", "role": "context", "filePath": "...", "lineStart": N, "lineEnd": M, "text": "..."}]}` (one entry per finding, `source` naming the reviewer or lens, such as `"unit-test-quality"`). The user adopts a finding by annotating it; a context note alone is not sent back. If the session has already closed, the findings go to the user in your reply only.
 
 3. **Discuss the user's annotations.** For each annotation, decide who it is for:
    - **For the agent:** a question, a doubt, a "is that true?". Answer it with evidence (code, docs, a command you ran), and challenge the user when the evidence disagrees with them. The outcome is that the user understands, and the point is dropped, settled, or turned into an author comment.
@@ -39,7 +40,7 @@ Nothing reaches GitHub until step 8, and then only as a pending review the user 
    - **Proposed text** in the comment for changes to files outside the diff.
    - **A commit on the author's branch** for a change that is cheaper to make than to describe (a doc fix, a link) and that the user agrees to. Make it its own commit, push it once the user says to push, and link it from the review with a sentence on what it does and why, so the author sees it and can revert it.
 
-6. **Reviewer pass on the draft (optional).** Once the draft is settled, offer to send it back to both reviewers with the decisions you and the user made, asking them to flag anything wrong, missing, or unclear to the author. Run it when the user says yes; bring back only what they raise, verified as in step 2.
+6. **Reviewer pass on the draft (optional).** Once the draft is settled, offer to send it back to both general reviewers (not the lenses) with the decisions you and the user made, asking them to flag anything wrong, missing, or unclear to the author. Run it when the user says yes; bring back only what they raise, verified as in step 2.
 
 7. **User sign-off.** Run exactly `plannotator annotate <draft path> --gate` as one command on its own, and end your turn. Apply the user's annotations to the draft and reopen it until the user approves. Text that changes after approval goes back for another pass, however small.
 
@@ -55,6 +56,7 @@ Each reviewer gets the same brief, written to a file and passed whole, so findin
 - Verify claims about other systems (APIs, libraries, CI, cloud providers) against primary sources; mark what stays unverified `ASSUMPTION:`.
 - Flag what the author would want to fix or answer, including deeper design and resilience questions; leave out issues that predate the PR and style nits a linter would catch.
 - The user's review preferences: flag docs, comments, and descriptions in the PR that mention a file, issue, PR, commit, or external doc without hyperlinking it, and docs that restate facts which will go stale instead of linking their source of truth.
+- Lens reviewers only: the line from `review-lenses` naming the lens file to follow.
 - If points are already settled with the user: an "Already decided" list, with "do not re-raise; do critique any you think is wrong".
 - The report: findings most severe first, each with `file:line`, severity (blocker, should-fix, nit, question), what is wrong, a concrete failure scenario, evidence, the why in one or two sentences written for the author, and a proposed fix (exact replacement text for a small change). Say explicitly when there is nothing to add.
 
