@@ -16,7 +16,7 @@ Nothing reaches GitHub until step 8, and then only as a pending review the user 
    - Get the PR's head branch, base, and full head SHA (`gh pr view <URL> --json headRefName,baseRefName,headRefOid,url`), and work in a local checkout of the head branch (the current worktree if it is already there). If the branch is behind its base and the user wants it rebased, rebase locally and confirm before the force push, after checking with `git range-diff` that none of the author's pushed commits are lost.
    - Dispatch a Codex reviewer and a Claude reviewer with the [reviewer brief](#reviewer-brief). Each reviewer runs as an Orca worker (`orchestration` skill), except the reviewer of your own kind, which may be a background subagent (a Claude subagent when you are Claude).
    - Read the PR yourself (diff, description, linked issue, `AGENTS.md`), so you can answer the user's questions with evidence.
-   - Run the `review-lenses` skill on the PR's base and head, show its proposal in this turn, and dispatch the lenses it triggers on the agents it assigns. A lens the user adds later is dispatched then; one they drop is stopped.
+   - Run the `review-lenses` skill on the PR's diff (`gh pr diff`, or `origin/<base>...<head SHA>` after a fetch, never a possibly stale local base), show its proposal in this turn, and dispatch the lenses it triggers on the agents it assigns. A lens the user adds later is dispatched then; one they drop is stopped.
    - Run exactly `plannotator review <PR URL>` as one command on its own in the main session's shell, then end your turn. In Claude Code the plugin returns at once and delivers the user's annotations later as a message; any other form (the `plannotator-review` skill, a subagent, a compound command) becomes a blocking Bash call that is killed after 30 minutes. In other agents the command blocks, so run it in the background with the longest timeout the host allows, so you can keep working while the user reads.
 
    If the user asks to discuss before the reviewers start, hold the dispatch until the first discussion round is settled, and brief the reviewers with its decisions.
@@ -56,7 +56,7 @@ Each reviewer gets the same brief, written to a file and passed whole, so findin
 - Verify claims about other systems (APIs, libraries, CI, cloud providers) against primary sources; mark what stays unverified `ASSUMPTION:`.
 - Flag what the author would want to fix or answer, including deeper design and resilience questions; leave out issues that predate the PR and style nits a linter would catch.
 - The user's review preferences: flag docs, comments, and descriptions in the PR that mention a file, issue, PR, commit, or external doc without hyperlinking it, and docs that restate facts which will go stale instead of linking their source of truth.
-- Lens reviewers only: the line from `review-lenses` naming the lens file to follow.
+- Lens reviewers only: the lens lines from `review-lenses`.
 - If points are already settled with the user: an "Already decided" list, with "do not re-raise; do critique any you think is wrong".
 - The report: findings most severe first, each with `file:line`, severity (blocker, should-fix, nit, question), what is wrong, a concrete failure scenario, evidence, the why in one or two sentences written for the author, and a proposed fix (exact replacement text for a small change). Say explicitly when there is nothing to add.
 

@@ -34,7 +34,7 @@ npx skills add BigLep/agent-skills -g --skill humble-relay   # one skill
 
 ## Local development
 
-On the authoring machine, skills are symlinked rather than installed, so edits take effect immediately. Installing with the `skills` CLI would copy a skill from GitHub, which would make every local change a commit, push, and `npx skills add` before any agent sees it; with links, the next agent run picks up the edit. `scripts/link-local.sh` links every skill in `skills/` into `~/.agents/skills` (Codex and other agents) and `~/.claude/skills` (Claude Code). It is safe to rerun and reports any name already taken instead of overwriting it; the dotfiles weekly updates run it too, so a new skill gets linked even if you forget.
+On the authoring machine, skills are symlinked rather than installed, so edits take effect immediately. Installing with the `skills` CLI copies a skill, so every local change would need a reinstall before any agent sees it (and, for a GitHub install, a commit and push first); with links, the next agent run picks up the edit. `scripts/link-local.sh` links every skill in `skills/` into `~/.agents/skills` (Codex and other agents) and `~/.claude/skills` (Claude Code). It is safe to rerun and reports any name already taken instead of overwriting it; the dotfiles weekly updates run it too, so a new skill gets linked even if you forget.
 
 ```sh
 scripts/link-local.sh

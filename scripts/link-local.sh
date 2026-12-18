@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Links every skill in this repo into ~/.agents/skills (Codex and other agents) and
 # ~/.claude/skills (Claude Code), so edits here take effect immediately. On the authoring machine
-# these skills are symlinked, not installed with `npx skills add`, so trying a change never needs
-# commit, push, then reinstall: edit the file and the next agent run uses it. Safe to rerun: existing
-# correct links are left alone, and a name already taken by something else is reported, not
-# overwritten. Exits 1 if any skill could not be linked.
+# these skills are symlinked, not installed with `npx skills add` (which copies them), so trying a
+# change never needs a reinstall, or a commit and push first: the next agent run uses the edit.
+# Safe to rerun: existing correct links are left alone, and a name already taken by something else
+# is reported, not overwritten. Exits 1 if any skill could not be linked.
 set -uo pipefail
 
 repo=$(cd "$(dirname "$0")/.." && pwd)

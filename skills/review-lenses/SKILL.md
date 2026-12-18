@@ -17,44 +17,44 @@ Given a change set (`base...head`, a PR, or a diff):
 
 1. Read the diff: the changed paths and the hunks.
 2. Read [LENSES.md](LENSES.md) and the anorth theme list it points to.
-3. Decide each lens. A path trigger matches on changed paths. A judged trigger (every anorth theme) matches on what the hunks do, not on file names; cite the line that set it off. When lenses that overlap both trigger (the registry's "Compare with"), propose both so their findings can be compared. When `dependency-review` triggers, check `command -v depsound`; without it, report the lens as not runnable.
+3. Decide each lens. A path trigger matches on changed paths. A judged trigger (every anorth theme) matches on what the hunks do, not on file names; cite the line that set it off. When lenses that overlap both trigger (the registry's "Compare with"), propose both so their findings can be compared. When `dependency-review` triggers, check `command -v depsound`; without it, report the lens as not runnable. A lens proposed in place of a planned one gets its own line, like any other.
 4. Write the proposal:
 
    ```
    Lenses for main...my-branch (14 files):
    - unit-test-quality on Codex: 3 test files (src/a.test.ts, ...). Cost: medium.
-   - anorth/tests on Codex: same files; alongside unit-test-quality, to compare. Cost: low.
+   - anorth/tests on Codex: src/a.test.ts:12 adds a fixture builder; alongside unit-test-quality, to compare. Cost: low.
    - anorth/concurrency on Codex: src/pool.ts:40 adds a cache shared by two workers. Cost: low.
-   - Docs changed: docs-reviewer is planned, not available; anorth/comments is proposed instead.
-   - Not runnable: dependency-review (package.json changed) needs depsound: `go install github.com/rvagg/depsound/cmd/depsound@latest`.
+   - anorth/comments on Codex: docs/setup.md changed; docs-reviewer, the docs lens, is planned, not available. Cost: low.
+   - Not runnable: dependency-review (package.json changed) needs [depsound](https://github.com/rvagg/depsound): `go install github.com/rvagg/depsound/cmd/depsound@latest`.
    Not proposed: anorth/naming, anorth/style, anorth/api-shape, ...
    Add or drop lenses, or name the agents for any lens.
    ```
 
 Done when every lens is proposed with its reason, reported as not runnable with why, or named under "Not proposed". The caller decides what runs without an answer.
 
-A trigger you notice later (while fixing findings, or discussing the user's annotations) gets a lens proposed then, with its reason.
+A trigger you notice later (in new commits, while fixing findings, or while discussing the user's annotations) gets a lens proposed then, with its reason.
 
 ## Agent assignment
 
 - The general reviewers stay where the caller puts them.
 - Each lens runs once by default:
-  - **ship-pr:** on the agent that did not write the code: Codex when you (Claude) implemented it, Claude when a Codex worker did.
-  - **review-pr:** as a Claude background subagent.
+  - **ship-pr:** on the other agent from the one that wrote the code, whichever agent runs ship-pr: Codex when Claude wrote it, Claude when Codex did.
+  - **review-pr:** on Claude: a background subagent when you are Claude, otherwise an Orca worker.
 - The user can name agents for any lens, several at once ("unit-test-quality on Codex and Claude"). Each named agent runs it; deduplicate their findings like the general reviewers'.
 
 ## Lens reviewer brief
 
-A lens reviewer gets the caller's reviewer brief unchanged, plus this line:
+A lens reviewer gets the caller's reviewer brief, plus these lens lines. They narrow the brief's scope to the lens; the brief's report format still applies.
 
-> Follow `<lens file>` as your review standard. Report only what it covers, and tag each finding `[<lens name>]`. If you cannot read the lens file, report that and stop.
+> Apply the rules and checks in `<lens file>`, and report only what it covers. Report in this brief's format, tag each finding `[<lens name>]`, and end with the brief's sign-off line; skip the lens file's own report format, verdicts, recommendations and follow-up offers. If you cannot read the lens file, report that and stop.
 
-For `dependency-review`, also allow writes to its own review store outside the checkout.
+For `dependency-review`, add: "You may write to depsound's review store outside the checkout, as the lens file requires; nothing else."
 
 ## Merging
 
-Lens findings join the caller's merge and converge steps, keeping their `[<lens name>]` tag. When overlapping lenses both ran, add one line comparing them: which findings both raised, which only one raised.
+Lens findings join the caller's merge and converge steps, keeping their `[<lens name>]` tag. A finding raised by several reviewers is listed once, in the first group that applies, with every tag. When overlapping lenses both ran, add one line comparing them: which findings both raised, which only one raised.
 
 ## Installing
 
-Only lenses in the registry are ever installed, each with its own registry command (`--skill <name>`, never a whole repo), and only after the user says yes. A lens whose file could not be read is offered for install with that command. Planned lenses are never installed, and neither are binaries a lens requires.
+Only lenses in the registry are ever installed, each with its own registry command (`--skill <name>`, never a whole repo), and only after the user says yes. A lens whose reviewer could not read its file leaves the review until the user decides: install it with that command and dispatch it again, or drop it. Until then it does not block convergence. Planned lenses are never installed, and neither are binaries a lens requires.
